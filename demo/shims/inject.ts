@@ -1,0 +1,1 @@
+export { demoFetch } from '../api'

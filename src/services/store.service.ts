@@ -3,22 +3,16 @@ import type { createStoreFormValidator } from '@/components/modals/store-modal'
 import axios from 'axios'
 
 class StoreService {
-  private baseUrl = 'https://e-commerce-next-js-admin-six.vercel.app/api'
-
-  constructor() {
-    this.createStore = this.createStore.bind(this)
-  }
-
   async createStore(body: createStoreFormValidator) {
-    return axios.post(`${this.baseUrl}/stores`, body)
+    return axios.post(`/api/stores`, body)
   }
 
   async updateStore(body: SettingsFormValidator, storeId: string) {
-    return axios.patch(`${this.baseUrl}/stores/${storeId}`, body)
+    return axios.patch(`/api/stores/${storeId}`, body)
   }
 
   async deleteStore(storeId: string) {
-    return axios.delete(`${this.baseUrl}/stores/${storeId}`)
+    return axios.delete(`/api/stores/${storeId}`)
   }
 }
 

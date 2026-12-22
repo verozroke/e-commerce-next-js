@@ -17,19 +17,19 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { ImageField } from "@/components/ui/image-field"
 import { useForm } from "react-hook-form"
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { errorMessage } from '@/lib/utils'
 import { useParams, useRouter } from 'next/navigation'
-import { useOrigin } from '@/hooks/use-origin'
 import billboardService from '@/services/billboard.service'
-import AlertModal from './alert-modal'
-import { log } from 'console'
+import AlertModal from '@/components/modals/alert-modal'
 
 
 const formSchema = z.object({
-  label: z.string().min(1),
-  imageUrl: z.string().min(1),
+  label: z.string().trim().min(1, 'Заполните поле'),
+  imageUrl: z.string().trim().min(1, 'Заполните поле'),
 })
 
 export type BillboardFormValidator = z.infer<typeof formSchema>
@@ -48,10 +48,10 @@ const BillboardForm: FC<BillboardFormProps> = ({ initialData }) => {
   const params = useParams()
   const router = useRouter()
 
-  const title = initialData ? 'Edit billboard' : 'Create billboard'
-  const description = initialData ? 'Edit a billboard' : 'Add a new billboard'
-  const toastMessage = initialData ? 'Billboard updated.' : 'Billboard created.'
-  const action = initialData ? 'Save changes' : 'Create'
+  const title = initialData ? 'Билборд' : 'Новый билборд'
+  const description = initialData ? 'Изменения сразу видны в магазине' : 'Сразу появится в магазине'
+  const toastMessage = initialData ? 'Билборд сохранён' : 'Билборд создан'
+  const action = initialData ? 'Сохранить' : 'Создать'
 
   const form = useForm<BillboardFormValidator>({
     resolver: zodResolver(formSchema),
@@ -69,33 +69,29 @@ const BillboardForm: FC<BillboardFormProps> = ({ initialData }) => {
         return billboardService.createBillboard(storeId, body)
       }
     },
-    onSuccess: ({ data }) => {
+    onSuccess: () => {
       router.push(`/${params.storeId}/billboards`)
+      router.refresh()
       toast.success(toastMessage)
-
-      form.reset({
-        label: data.label,
-        imageUrl: data.imageUrl,
-      })
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
     }
   })
 
   const { mutate: deleteBillboard, isLoading: isDeleteLoading } = useMutation({
     mutationFn: async (storeId: string) => {
-      console.log(params.billboardId);
       return billboardService.deleteBillboard(storeId, params.billboardId as string)
     },
     onSuccess: () => {
-      toast.success('Your billboard was deleted successfully')
-      router.push(`/billboards`)
+      toast.success('Билборд удалён')
+      router.push(`/${params.storeId}/billboards`)
+      router.refresh()
 
       setOpen(false)
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
       setOpen(false)
     }
   })
@@ -118,22 +114,22 @@ const BillboardForm: FC<BillboardFormProps> = ({ initialData }) => {
         title={title}
         description={description}
       />
-      {initialData ? <Button variant='destructive' className='w-10 h-10' size='sm' onClick={() => setOpen(true)} >
+      {initialData ? <Button variant='destructive' size='icon' aria-label='Удалить' onClick={() => setOpen(true)}>
         <Trash className='w-4 h-4' />
       </Button> : null}
     </div>
     <Separator />
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 w-full">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-8">
           <FormField
             control={form.control}
             name="label"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Label</FormLabel>
+                <FormLabel>Заголовок</FormLabel>
                 <FormControl>
-                  <Input disabled={isBillboardLoading} placeholder="Billboard label name" {...field} />
+                  <Input disabled={isBillboardLoading} placeholder="Например, Осенняя коллекция" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -141,15 +137,15 @@ const BillboardForm: FC<BillboardFormProps> = ({ initialData }) => {
           />
 
         </div>
-        <div className='grid grid-cols-3 gap-8'>
+        <div className='max-w-3xl'>
           <FormField
             control={form.control}
             name="imageUrl"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Image URL</FormLabel>
+                <FormLabel>Картинка</FormLabel>
                 <FormControl>
-                  <Input disabled={isBillboardLoading} placeholder="Enter image url. Example: https://image.unsplash.com/tralyalya" {...field} />
+                  <ImageField kind="billboard" disabled={isBillboardLoading} value={field.value} onChange={field.onChange} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

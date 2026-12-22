@@ -20,10 +20,10 @@ import { Input } from "@/components/ui/input"
 import { useForm } from "react-hook-form"
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { errorMessage } from '@/lib/utils'
 import storeService from '@/services/store.service'
 import { useParams, useRouter } from 'next/navigation'
-import { log } from 'console';
-import AlertModal from './alert-modal'
+import AlertModal from '@/components/modals/alert-modal'
 import { ApiAlert } from '@/components/ui/api-alert'
 import { useOrigin } from '@/hooks/use-origin'
 
@@ -33,7 +33,7 @@ interface SettingsFormProps {
 }
 
 const formSchema = z.object({
-  name: z.string().min(1)
+  name: z.string().trim().min(1, 'Заполните поле')
 })
 
 export type SettingsFormValidator = z.infer<typeof formSchema>
@@ -55,26 +55,27 @@ const SettingsForm: FC<SettingsFormProps> = ({ initialData }) => {
   const { mutate: updateStoreName, isLoading: isUpdateLoading } = useMutation({
     mutationFn: ({ body, storeId }: { body: SettingsFormValidator, storeId: string }) => storeService.updateStore(body, storeId),
     onSuccess: ({ data }) => {
-      toast.success('Your store was updated successfully')
+      toast.success('Название сохранено')
 
       form.reset({
         name: data.name
       })
+      router.refresh()
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
     }
   })
 
   const { mutate: deleteStore, isLoading: isDeleteLoading } = useMutation({
     mutationFn: (storeId: string) => storeService.deleteStore(storeId),
     onSuccess: () => {
-      toast.success('Your store was deleted successfully')
+      toast.success('Магазин удалён')
       setOpen(false)
       router.refresh()
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
       setOpen(false)
 
     }
@@ -95,25 +96,25 @@ const SettingsForm: FC<SettingsFormProps> = ({ initialData }) => {
     />
     <div className="flex items-center justify-between">
       <Heading
-        title='Settings'
-        description='おはようございます！'
+        title='Настройки'
+        description='Название видно в шапке магазина'
       />
-      <Button variant='destructive' className='w-10 h-10' size='sm' onClick={() => setOpen(true)} >
+      <Button variant='destructive' size='icon' aria-label='Удалить магазин' onClick={() => setOpen(true)}>
         <Trash className='w-4 h-4' />
       </Button>
     </div>
     <Separator />
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 w-full">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-8">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>Название</FormLabel>
                 <FormControl>
-                  <Input disabled={isUpdateLoading} placeholder="Store name" {...field} />
+                  <Input disabled={isUpdateLoading} placeholder="Название магазина" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -121,7 +122,7 @@ const SettingsForm: FC<SettingsFormProps> = ({ initialData }) => {
           />
         </div>
         <Button disabled={isUpdateLoading} className="ml-auto" type="submit">
-          Save changes
+          Сохранить
         </Button>
       </form>
     </Form>

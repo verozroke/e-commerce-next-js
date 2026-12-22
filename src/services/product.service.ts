@@ -2,14 +2,8 @@ import { ProductFormValidator } from '@/app/(dashboard)/[storeId]/(routes)/produ
 import axios from 'axios'
 
 class ProductService {
-  private baseUrl = 'https://e-commerce-next-js-admin-six.vercel.app/api'
-
-  constructor() {
-  }
-
   async createProduct(storeId: string, body: ProductFormValidator) {
-    console.log(body)
-    return axios.post(`${this.baseUrl}/${storeId}/products`, body)
+    return axios.post(`/api/${storeId}/products`, body)
   }
 
   async updateProduct(storeId: string, productId: string, body: ProductFormValidator) {

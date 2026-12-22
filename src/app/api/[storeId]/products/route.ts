@@ -53,7 +53,7 @@ export async function POST(
     }
 
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: storeId,
         userId,
@@ -100,8 +100,6 @@ export async function GET(
   try {
 
     const { searchParams } = new URL(req.url)
-
-    console.log(searchParams)
 
     const categoryId = searchParams.get('categoryId') || undefined
     const colorId = searchParams.get('colorId') || undefined

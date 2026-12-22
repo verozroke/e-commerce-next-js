@@ -1,8 +1,8 @@
+import { formatDate } from '@/lib/utils'
 import { FC } from 'react'
-import ColorClient from './compontents/client'
+import ColorClient from './components/client'
 import db from '@/lib/prisma.db'
-import { ColorColumn } from './compontents/columns'
-import { format } from 'date-fns'
+import { ColorColumn } from './components/columns'
 
 interface pageProps {
   params: {
@@ -25,11 +25,11 @@ const page: FC<pageProps> = async ({ params }) => {
     id: color.id,
     name: color.name,
     value: color.value,
-    createdAt: format(color.createdAt, 'MMMM dd, yyyy'),
+    createdAt: formatDate(color.createdAt),
   }))
 
   return <div className="flex flex-col">
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6">
       <ColorClient data={formattedColors} />
     </div>
   </div>

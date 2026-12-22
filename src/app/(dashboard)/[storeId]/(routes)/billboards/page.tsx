@@ -1,8 +1,8 @@
+import { formatDate } from '@/lib/utils'
 import { FC } from 'react'
-import BillboardClient from './compontents/client'
+import BillboardClient from './components/client'
 import db from '@/lib/prisma.db'
-import { BillboardColumn } from './compontents/columns'
-import { format } from 'date-fns'
+import { BillboardColumn } from './components/columns'
 
 interface pageProps {
   params: {
@@ -16,6 +16,9 @@ const page: FC<pageProps> = async ({ params }) => {
     where: {
       storeId: params.storeId
     },
+    include: {
+      categories: true
+    },
     orderBy: {
       createdAt: 'desc'
     }
@@ -24,11 +27,13 @@ const page: FC<pageProps> = async ({ params }) => {
   const formattedBillboards: BillboardColumn[] = billboards.map(billboard => ({
     id: billboard.id,
     label: billboard.label,
-    createdAt: format(billboard.createdAt, 'MMMM dd, yyyy'),
+    imageUrl: billboard.imageUrl,
+    usedBy: billboard.categories.map(category => category.name).join(', '),
+    createdAt: formatDate(billboard.createdAt),
   }))
 
   return <div className="flex flex-col">
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6">
       <BillboardClient data={formattedBillboards} />
     </div>
   </div>

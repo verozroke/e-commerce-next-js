@@ -28,10 +28,10 @@ const navbar: FC<navbarProps> = async ({ }) => {
 
 
   return <div className="border-b">
-    <div className="flex h-16 items-center px-4">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 lg:h-16 lg:flex-nowrap lg:py-0">
       <StoreSwitcher items={stores} />
-      <MainNav className='mx-6' />
-      <div className=' ml-auto flex items-center space-x-4'>
+      <MainNav className='order-last w-full lg:order-none lg:w-auto' />
+      <div className='ml-auto flex items-center space-x-4'>
         <ModeToggle />
         <UserButton afterSignOutUrl='/' />
       </div>

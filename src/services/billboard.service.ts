@@ -2,13 +2,8 @@ import type { BillboardFormValidator } from '@/app/(dashboard)/[storeId]/(routes
 import axios from 'axios'
 
 class BillboardService {
-  private baseUrl = 'https://e-commerce-next-js-admin-six.vercel.app/api'
-
-  constructor() {
-  }
-
   async createBillboard(storeId: string, body: BillboardFormValidator) {
-    return axios.post(`${this.baseUrl}/${storeId}/billboards`, body)
+    return axios.post(`/api/${storeId}/billboards`, body)
   }
 
   async updateBillboard(storeId: string, billboardId: string, body: BillboardFormValidator) {

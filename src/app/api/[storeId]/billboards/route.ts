@@ -28,7 +28,7 @@ export async function POST(
     }
 
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: storeId,
         userId,
@@ -64,14 +64,7 @@ export async function GET(
 ) {
   try {
 
-    const { userId } = auth()
-
     const { storeId } = params
-
-
-    if (!userId) {
-      return new NextResponse('Unauthorized', { status: 401 })
-    }
 
     const billboards = await db.billboard.findMany({
       where: {

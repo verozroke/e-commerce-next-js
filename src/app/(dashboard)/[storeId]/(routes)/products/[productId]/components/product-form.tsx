@@ -18,23 +18,25 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { ImageField } from "@/components/ui/image-field"
 import { useForm } from "react-hook-form"
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { errorMessage } from '@/lib/utils'
 import { useParams, useRouter } from 'next/navigation'
-import AlertModal from './alert-modal'
+import AlertModal from '@/components/modals/alert-modal'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import productService from '@/services/product.service'
 
 
 const formSchema = z.object({
-  name: z.string().min(1),
-  image: z.object({ url: z.string() }),
-  price: z.coerce.number().min(1),
-  categoryId: z.string().min(1),
-  colorId: z.string().min(1),
-  sizeId: z.string().min(1),
+  name: z.string().trim().min(1, 'Заполните поле'),
+  image: z.object({ url: z.string().min(1, 'Выберите картинку') }),
+  price: z.coerce.number().min(1, 'Укажите цену'),
+  categoryId: z.string().trim().min(1, 'Заполните поле'),
+  colorId: z.string().trim().min(1, 'Заполните поле'),
+  sizeId: z.string().trim().min(1, 'Заполните поле'),
   isFeatured: z.boolean().default(false).optional(),
   isArchived: z.boolean().default(false).optional()
 
@@ -61,21 +63,22 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
   const params = useParams()
   const router = useRouter()
 
-  const title = initialData ? 'Edit Product' : 'Create Product'
-  const description = initialData ? 'Edit a Product' : 'Add a new Product'
-  const toastMessage = initialData ? 'Product updated.' : 'Product created.'
-  const action = initialData ? 'Save changes' : 'Create'
+  const title = initialData ? 'Товар' : 'Новый товар'
+  const description = initialData ? 'Изменения сразу видны в магазине' : 'Сразу появится в магазине'
+  const toastMessage = initialData ? 'Товар сохранён' : 'Товар создан'
+  const action = initialData ? 'Сохранить' : 'Создать'
 
   const form = useForm<ProductFormValidator>({
     resolver: zodResolver(formSchema),
     //@ts-ignore
     defaultValues: initialData ? {
       ...initialData,
+      image: { url: initialData.image?.url ?? '' },
       price: parseFloat(String(initialData?.price))
     } : {
       name: '',
       image: { url: '' },
-      price: 0,
+      price: '' as unknown as number,
       categoryId: '',
       colorId: '',
       sizeId: '',
@@ -92,17 +95,13 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
         return productService.createProduct(storeId, body)
       }
     },
-    onSuccess: ({ data }) => {
+    onSuccess: () => {
       router.push(`/${params.storeId}/products`)
+      router.refresh()
       toast.success(toastMessage)
-
-      // form.reset({
-      //   label: data.label,
-      //   imageUrl: data.imageUrl,
-      // })
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
     }
   })
 
@@ -111,13 +110,14 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
       return productService.deleteProduct(storeId, params.productId as string)
     },
     onSuccess: () => {
-      toast.success('Your product was deleted successfully')
-      router.push(`/products`)
+      toast.success('Товар удалён')
+      router.push(`/${params.storeId}/products`)
+      router.refresh()
 
       setOpen(false)
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
       setOpen(false)
     }
   })
@@ -140,22 +140,22 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
         title={title}
         description={description}
       />
-      {initialData ? <Button variant='destructive' className='w-10 h-10' size='sm' onClick={() => setOpen(true)} >
+      {initialData ? <Button variant='destructive' size='icon' aria-label='Удалить' onClick={() => setOpen(true)}>
         <Trash className='w-4 h-4' />
       </Button> : null}
     </div>
     <Separator />
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 w-full">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-8">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Product Name</FormLabel>
+                <FormLabel>Название</FormLabel>
                 <FormControl>
-                  <Input disabled={isProductLoading} placeholder="Billboard label name" {...field} />
+                  <Input disabled={isProductLoading} placeholder="Например, Рубашка льняная" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -166,9 +166,9 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
             name="price"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Price</FormLabel>
+                <FormLabel>Цена, ₸</FormLabel>
                 <FormControl>
-                  <Input type='number' disabled={isProductLoading} placeholder="9.99" {...field} />
+                  <Input type='number' disabled={isProductLoading} placeholder="24900" inputMode="numeric" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -179,13 +179,13 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
             name="categoryId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category</FormLabel>
+                <FormLabel>Категория</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue
                         defaultValue={field.value}
-                        placeholder="Select a category"
+                        placeholder="Выберите категорию"
                       />
                     </SelectTrigger>
                   </FormControl>
@@ -209,13 +209,13 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
             name="sizeId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Size</FormLabel>
+                <FormLabel>Размер</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue
                         defaultValue={field.value}
-                        placeholder="Select a size"
+                        placeholder="Выберите размер"
                       />
                     </SelectTrigger>
                   </FormControl>
@@ -239,13 +239,13 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
             name="colorId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Color</FormLabel>
+                <FormLabel>Цвет</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue
                         defaultValue={field.value}
-                        placeholder="Select a color"
+                        placeholder="Выберите цвет"
                       />
                     </SelectTrigger>
                   </FormControl>
@@ -265,17 +265,17 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
             )}
           />
         </div>
-        <div className='grid grid-cols-3 gap-8'>
+        <div className='max-w-3xl'>
           <FormField
             control={form.control}
             name="image"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Image</FormLabel>
+                <FormLabel>Картинка</FormLabel>
                 <FormControl>
-                  <Input disabled={isProductLoading} placeholder="Enter image url. Example: https://image.unsplash.com/tralyalya" value={field.value.url} onChange={(e) => field.onChange({ url: e.target.value })} />
+                  <ImageField kind="product" disabled={isProductLoading} value={field.value.url} onChange={(url) => field.onChange({ url })} />
                 </FormControl>
-                <FormMessage />
+                <p className="text-sm font-medium text-destructive">{form.formState.errors.image?.url?.message}</p>
               </FormItem>
             )}
           />
@@ -296,10 +296,10 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
               </FormControl>
               <div className="space-y-1 leading-none">
                 <FormLabel>
-                  Featured
+                  На главной
                 </FormLabel>
                 <FormDescription>
-                  This product will appear on the home page
+                  Товар появится в подборке на главной странице магазина
                 </FormDescription>
               </div>
             </FormItem>
@@ -322,10 +322,10 @@ const ProductForm: FC<ProductFormProps> = ({ initialData, categories, colors, si
               </FormControl>
               <div className="space-y-1 leading-none">
                 <FormLabel>
-                  Archived
+                  В архиве
                 </FormLabel>
                 <FormDescription>
-                  This product will not appear anywhere in the store
+                  Товар не показывается в магазине
                 </FormDescription>
               </div>
             </FormItem>

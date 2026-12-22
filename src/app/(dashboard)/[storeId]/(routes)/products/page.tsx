@@ -1,9 +1,8 @@
 import { FC } from 'react'
-import ProductClient from './compontents/client'
+import ProductClient from './components/client'
 import db from '@/lib/prisma.db'
-import { ProductColumn } from './compontents/columns'
-import { format } from 'date-fns'
-import { formatter } from '@/lib/utils'
+import { ProductColumn } from './components/columns'
+import { formatDate, formatter } from '@/lib/utils'
 
 interface pageProps {
   params: {
@@ -18,6 +17,7 @@ const page: FC<pageProps> = async ({ params }) => {
       storeId: params.storeId
     },
     include: {
+      image: true,
       category: true,
       size: true,
       color: true,
@@ -36,11 +36,13 @@ const page: FC<pageProps> = async ({ params }) => {
     category: product.category.name,
     size: product.size.name,
     color: product.color.value,
-    createdAt: format(product.createdAt, 'MMMM dd, yyyy'),
+    colorName: product.color.name,
+    imageUrl: product.image?.url ?? '',
+    createdAt: formatDate(product.createdAt),
   }))
 
   return <div className="flex flex-col">
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6">
       <ProductClient data={formattedProducts} />
     </div>
   </div>

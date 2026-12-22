@@ -28,7 +28,7 @@ export async function POST(
     }
 
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: storeId,
         userId,
@@ -73,8 +73,6 @@ export async function GET(
         storeId,
       }
     })
-
-    console.log(categories)
 
 
     return NextResponse.json(categories)

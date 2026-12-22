@@ -3,7 +3,7 @@ import { headers } from "next/headers"
 import { NextResponse } from "next/server"
 
 import { stripe } from "@/lib/stripe"
-import db from "@/lib/prisma.db"
+import { setOrderPaid } from "@/lib/orders"
 
 export async function POST(req: Request) {
   const body = await req.text()
@@ -33,36 +33,13 @@ export async function POST(req: Request) {
     address?.country
   ];
 
-  const addressString = addressComponents.filter((c) => c !== null).join(', ');
+  const addressString = addressComponents.filter(Boolean).join(', ');
 
-
-  if (event.type === "checkout.session.completed") {
-    const order = await db.order.update({
-      where: {
-        id: session?.metadata?.orderId,
-      },
-      data: {
-        isPaid: true,
-        address: addressString,
-        phone: session?.customer_details?.phone || '',
-      },
-      include: {
-        orderItems: true,
-      }
-    });
-
-    const productIds = order.orderItems.map((orderItem: any) => orderItem.productId);
-
-    await db.product.updateMany({
-      where: {
-        id: {
-          in: [...productIds],
-        },
-      },
-      data: {
-        isArchived: true
-      }
-    });
+  if (event.type === "checkout.session.completed" && session.metadata?.orderId) {
+    await setOrderPaid(session.metadata.orderId, true, {
+      address: addressString,
+      phone: session.customer_details?.phone,
+    })
   }
 
   return new NextResponse(null, { status: 200 });

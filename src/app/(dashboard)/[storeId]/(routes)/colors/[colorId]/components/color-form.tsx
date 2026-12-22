@@ -20,15 +20,16 @@ import { Input } from "@/components/ui/input"
 import { useForm } from "react-hook-form"
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
+import { errorMessage } from '@/lib/utils'
 import { useParams, useRouter } from 'next/navigation'
-import AlertModal from './alert-modal'
+import AlertModal from '@/components/modals/alert-modal'
 import colorService from '@/services/color.service'
 
 
 const formSchema = z.object({
-  name: z.string().min(1),
-  value: z.string().min(4).regex(/^#/, {
-    message: 'String must be a valid hex code'
+  name: z.string().trim().min(1, 'Заполните поле'),
+  value: z.string().regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i, {
+    message: 'Нужен цвет в формате #a4573d'
   }),
 })
 
@@ -48,10 +49,10 @@ const ColorForm: FC<ColorFormProps> = ({ initialData }) => {
   const params = useParams()
   const router = useRouter()
 
-  const title = initialData ? 'Edit Color' : 'Create Color'
-  const description = initialData ? 'Edit a Color' : 'Add a new Color'
-  const toastMessage = initialData ? 'Color updated.' : 'Color created.'
-  const action = initialData ? 'Save changes' : 'Create'
+  const title = initialData ? 'Цвет' : 'Новый цвет'
+  const description = initialData ? 'Изменения сразу видны в магазине' : 'Сразу появится в магазине'
+  const toastMessage = initialData ? 'Цвет сохранён' : 'Цвет создан'
+  const action = initialData ? 'Сохранить' : 'Создать'
 
   const form = useForm<ColorFormValidator>({
     resolver: zodResolver(formSchema),
@@ -70,17 +71,13 @@ const ColorForm: FC<ColorFormProps> = ({ initialData }) => {
         return colorService.createColor(storeId, body)
       }
     },
-    onSuccess: ({ data }) => {
+    onSuccess: () => {
       router.push(`/${params.storeId}/colors`)
+      router.refresh()
       toast.success(toastMessage)
-
-      form.reset({
-        name: data.name,
-        value: data.value,
-      })
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
     }
   })
 
@@ -89,13 +86,14 @@ const ColorForm: FC<ColorFormProps> = ({ initialData }) => {
       return colorService.deleteColor(storeId, params.colorId as string)
     },
     onSuccess: () => {
-      toast.success('Your color was deleted successfully')
-      router.push(`/colors`)
+      toast.success('Цвет удалён')
+      router.push(`/${params.storeId}/colors`)
+      router.refresh()
 
       setOpen(false)
     },
     onError: (err: any) => {
-      toast.error(`${err}`)
+      toast.error(errorMessage(err))
       setOpen(false)
     }
   })
@@ -118,22 +116,22 @@ const ColorForm: FC<ColorFormProps> = ({ initialData }) => {
         title={title}
         description={description}
       />
-      {initialData ? <Button variant='destructive' className='w-10 h-10' size='sm' onClick={() => setOpen(true)} >
+      {initialData ? <Button variant='destructive' size='icon' aria-label='Удалить' onClick={() => setOpen(true)}>
         <Trash className='w-4 h-4' />
       </Button> : null}
     </div>
     <Separator />
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 w-full">
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-8">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>Название</FormLabel>
                 <FormControl>
-                  <Input disabled={isColorLoading} placeholder="Name" {...field} />
+                  <Input disabled={isColorLoading} placeholder="Например, Терракота" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -141,16 +139,26 @@ const ColorForm: FC<ColorFormProps> = ({ initialData }) => {
           />
 
         </div>
-        <div className='grid grid-cols-3 gap-8'>
+        <div className='grid gap-6 md:grid-cols-3 md:gap-8'>
           <FormField
             control={form.control}
             name="value"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Value</FormLabel>
-                <FormControl>
-                  <Input disabled={isColorLoading} placeholder="Enter value" {...field} />
-                </FormControl>
+                <FormLabel>Значение</FormLabel>
+                <div className="flex items-center gap-x-3">
+                  <FormControl>
+                    <Input disabled={isColorLoading} placeholder="#a4573d" {...field} />
+                  </FormControl>
+                    <input
+                      type="color"
+                      aria-label="Выбрать цвет"
+                      className="h-11 w-14 shrink-0 cursor-pointer rounded-md border bg-background p-1 md:h-10"
+                      disabled={isColorLoading}
+                      value={/^#[0-9a-f]{6}$/i.test(field.value) ? field.value : '#a4573d'}
+                      onChange={(e) => field.onChange(e.target.value)}
+                    />
+                </div>
                 <FormMessage />
               </FormItem>
             )}

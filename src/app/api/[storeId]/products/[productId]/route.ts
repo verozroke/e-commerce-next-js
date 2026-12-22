@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: { storeId: string,
       return new NextResponse('storeId is required', { status: 400 })
     }
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: params.storeId,
       }
@@ -25,9 +25,10 @@ export async function GET(req: Request, { params }: { params: { storeId: string,
 
 
 
-    const product = await db.product.findUnique({
+    const product = await db.product.findFirst({
       where: {
         id: params.productId,
+        storeId: params.storeId,
       },
       include: {
         image: true,
@@ -91,7 +92,7 @@ export async function PATCH(req: Request, { params }: { params: { storeId: strin
       return new NextResponse('storeId is required', { status: 400 })
     }
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: params.storeId,
         userId,
@@ -105,7 +106,8 @@ export async function PATCH(req: Request, { params }: { params: { storeId: strin
 
     await db.product.update({
       where: {
-        id: params.productId
+        id: params.productId,
+        storeId: params.storeId,
       },
       data: {
         name,
@@ -114,27 +116,15 @@ export async function PATCH(req: Request, { params }: { params: { storeId: strin
         colorId,
         sizeId,
         image: {
-          delete: {}
+          upsert: {
+            create: { url: image.url },
+            update: { url: image.url },
+          }
         },
         isFeatured,
         isArchived,
       }
     })
-
-    const product = await db.product.update({
-      where: {
-        id: params.productId
-      },
-      data: {
-        image: {
-          create: {
-            url: image.url
-          }
-        }
-      }
-    })
-
-
 
     return NextResponse.json({
       name,
@@ -171,7 +161,7 @@ export async function DELETE(req: Request, { params }: { params: { storeId: stri
       return new NextResponse('storeId is required', { status: 400 })
     }
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: params.storeId,
         userId,
@@ -184,9 +174,20 @@ export async function DELETE(req: Request, { params }: { params: { storeId: stri
 
 
 
+    const inUse = await db.orderItem.count({
+      where: {
+        productId: params.productId,
+      }
+    })
+
+    if (inUse > 0) {
+      return new NextResponse(`Товар есть в заказах. Вместо удаления отправьте его в архив`, { status: 409 })
+    }
+
     const product = await db.product.deleteMany({
       where: {
         id: params.productId,
+        storeId: params.storeId,
       }
     })
 

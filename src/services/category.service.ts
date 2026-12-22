@@ -2,13 +2,8 @@ import { CategoryFormValidator } from '@/app/(dashboard)/[storeId]/(routes)/cate
 import axios from 'axios'
 
 class CategoryService {
-  private baseUrl = 'https://e-commerce-next-js-admin-six.vercel.app/api'
-
-  constructor() {
-  }
-
   async createCategory(storeId: string, body: CategoryFormValidator) {
-    return axios.post(`${this.baseUrl}/${storeId}/categories`, body)
+    return axios.post(`/api/${storeId}/categories`, body)
   }
 
   async updateCategory(storeId: string, categoryId: string, body: CategoryFormValidator) {

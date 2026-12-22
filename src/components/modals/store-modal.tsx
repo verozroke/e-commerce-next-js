@@ -4,16 +4,17 @@ import { useStoreModal } from '@/hooks/use-store-modal';
 import * as z from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form';
-import { log } from 'console';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
+import { errorMessage } from '@/lib/utils';
 import { useMutation } from '@tanstack/react-query';
 import storeService from '@/services/store.service';
 
 const formSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().trim().min(1, 'Заполните поле'),
 })
 
 export type createStoreFormValidator = z.infer<typeof formSchema>
@@ -22,6 +23,7 @@ export type createStoreFormValidator = z.infer<typeof formSchema>
 export const StoreModal = () => {
 
   const storeModal = useStoreModal()
+  const router = useRouter()
 
   const form = useForm<createStoreFormValidator>({
     resolver: zodResolver(formSchema),
@@ -40,22 +42,24 @@ export const StoreModal = () => {
   const { isLoading, mutate: createStore } = useMutation({
     mutationFn: (body: createStoreFormValidator) => storeService.createStore(body),
     onSuccess: (response) => {
-      toast.success('Your store was created successfully')
+      toast.success('Магазин создан')
       form.reset()
 
-      window.location.assign(`/${response.data.id}`)
+      storeModal.onClose()
+      router.push(`/${response.data.id}`)
+      router.refresh()
 
     },
     onError: (error) => {
-      toast.error(`${error}`)
+      toast.error(errorMessage(error))
     }
   })
 
 
 
   return <Modal
-    title="Create store"
-    description="Add a new store to manage products and categories"
+    title="Новый магазин"
+    description="У него будут свои товары, разделы и заказы"
     isOpen={storeModal.isOpen}
     onClose={storeModal.onClose}
   >
@@ -68,17 +72,17 @@ export const StoreModal = () => {
               name='name'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>Название</FormLabel>
                   <FormControl>
-                    <Input disabled={isLoading} placeholder='E-commerce' {...field} />
+                    <Input disabled={isLoading} placeholder='Например, Tigis Kids' {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <div className='pt-6 space-x-2 flex items-center justify-end w-full'>
-              <Button disabled={isLoading} variant='secondary' onClick={storeModal.onClose}>Cancel</Button>
-              <Button disabled={isLoading} type='submit'>Create</Button>
+              <Button disabled={isLoading} variant='secondary' type='button' onClick={storeModal.onClose}>Отмена</Button>
+              <Button disabled={isLoading} type='submit'>Создать</Button>
             </div>
           </form>
         </Form>

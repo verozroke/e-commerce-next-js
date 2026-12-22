@@ -11,8 +11,8 @@ import { ThemeProvider } from '@/providers/theme-provider'
 
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard',
-  description: 'Admin Dashboard for Next.js e-commerce application',
+  title: 'Админка магазина',
+  description: 'Товары, категории, билборды и заказы',
 
 }
 
@@ -27,11 +27,11 @@ export default function RootLayout({
   return (
     <QueryProvider>
       <ClerkProvider>
-        <html lang="en">
+        <html lang="ru">
           <head>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
             <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin='' />
-            <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+            <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
           </head>
           <body>
             <ToasterProvider />

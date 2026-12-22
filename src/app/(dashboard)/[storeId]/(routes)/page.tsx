@@ -2,13 +2,13 @@ import Heading from '@/components/heading'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { formatter } from '@/lib/utils'
-import { CreditCard, DollarSign } from 'lucide-react'
+import { Banknote, CreditCard, Package } from 'lucide-react'
 import { FC } from 'react'
-import { getTotalRevenue } from '../../../../../actions/get-total-revenue'
-import { getSalesCount } from '../../../../../actions/get-sales-count'
-import { getStockCount } from '../../../../../actions/get-stock-count'
+import { getTotalRevenue } from '@/actions/get-total-revenue'
+import { getSalesCount } from '@/actions/get-sales-count'
+import { getStockCount } from '@/actions/get-stock-count'
 import Overview from '@/components/Overview'
-import { getGraphRevenue } from '../../../../../actions/get-graph-revenue'
+import { getGraphRevenue } from '@/actions/get-graph-revenue'
 
 interface pageProps {
   params: {
@@ -25,16 +25,16 @@ const page: FC<pageProps> = async ({ params }) => {
   const graphRevenue = await getGraphRevenue(params.storeId)
 
   return <div className="flex-col flex">
-    <div className="flex-1 space-y-4 p-8 pt-6">
-      <Heading title='Dashobard' description='Overview of your store' />
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8 md:pt-6">
+      <Heading title='Обзор' description='Как идут продажи' />
       <Separator />
-      <div className="grid gap-4 grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
             <CardTitle className='text-sm font-medium'>
-              Total Revenue
+              Выручка
             </CardTitle>
-            <DollarSign className='h-4 w-4 text-muted-foreground' />
+            <Banknote className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -45,7 +45,7 @@ const page: FC<pageProps> = async ({ params }) => {
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
             <CardTitle className='text-sm font-medium'>
-              Sales
+              Продажи
             </CardTitle>
             <CreditCard className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
@@ -58,9 +58,9 @@ const page: FC<pageProps> = async ({ params }) => {
         <Card>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
             <CardTitle className='text-sm font-medium'>
-              Products In Stock
+              Товары на витрине
             </CardTitle>
-            <CreditCard className='h-4 w-4 text-muted-foreground' />
+            <Package className='h-4 w-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -71,7 +71,7 @@ const page: FC<pageProps> = async ({ params }) => {
       </div>
       <Card className='col-span-4'>
         <CardHeader>
-          <CardTitle>Overview</CardTitle>
+          <CardTitle className='text-lg'>Выручка за последние 12 месяцев</CardTitle>
         </CardHeader>
         <CardContent className='pl-2'>
           <Overview data={graphRevenue} />

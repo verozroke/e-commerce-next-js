@@ -3,13 +3,8 @@ import { SizeFormValidator } from '@/app/(dashboard)/[storeId]/(routes)/sizes/[s
 import axios from 'axios'
 
 class SizeService {
-  private baseUrl = 'https://e-commerce-next-js-admin-six.vercel.app/api'
-
-  constructor() {
-  }
-
   async createSize(storeId: string, body: SizeFormValidator) {
-    return axios.post(`${this.baseUrl}/${storeId}/sizes`, body)
+    return axios.post(`/api/${storeId}/sizes`, body)
   }
 
   async updateSize(storeId: string, sizeId: string, body: SizeFormValidator) {

@@ -17,7 +17,7 @@ export async function GET(req: Request, { params }: { params: { storeId: string,
       return new NextResponse('storeId is required', { status: 400 })
     }
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: params.storeId,
         // userId
@@ -30,9 +30,10 @@ export async function GET(req: Request, { params }: { params: { storeId: string,
 
 
 
-    const billboard = await db.billboard.findUnique({
+    const billboard = await db.billboard.findFirst({
       where: {
         id: params.billboardId,
+        storeId: params.storeId,
       }
     })
 
@@ -67,7 +68,7 @@ export async function PATCH(req: Request, { params }: { params: { storeId: strin
       return new NextResponse('storeId is required', { status: 400 })
     }
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: params.storeId,
         userId,
@@ -81,7 +82,8 @@ export async function PATCH(req: Request, { params }: { params: { storeId: strin
 
     const billboard = await db.billboard.updateMany({
       where: {
-        id: params.billboardId
+        id: params.billboardId,
+        storeId: params.storeId,
       },
       data: {
         label,
@@ -117,7 +119,7 @@ export async function DELETE(req: Request, { params }: { params: { storeId: stri
       return new NextResponse('storeId is required', { status: 400 })
     }
 
-    const isExist = db.store.findUnique({
+    const isExist = await db.store.findFirst({
       where: {
         id: params.storeId,
         userId,
@@ -130,9 +132,20 @@ export async function DELETE(req: Request, { params }: { params: { storeId: stri
 
 
 
+    const inUse = await db.category.count({
+      where: {
+        billboardId: params.billboardId,
+      }
+    })
+
+    if (inUse > 0) {
+      return new NextResponse(`Билборд используется в категориях. Сначала выберите для них другой`, { status: 409 })
+    }
+
     const billboard = await db.billboard.deleteMany({
       where: {
         id: params.billboardId,
+        storeId: params.storeId,
       }
     })
 

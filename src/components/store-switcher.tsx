@@ -41,18 +41,18 @@ const StoreSwitcher: FC<StoreSwitcherProps> = ({ className, items = [] }) => {
 
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
-      <Button variant='outline' size='sm' role='combobox' className={cn(className, 'w-[200px] justify-between')}>
+      <Button variant='outline' size='sm' role='combobox' aria-label='Выбрать магазин' className={cn('w-[200px] min-w-0 justify-between', className)}>
         <StoreIcon className='mr-2 h-4 w-4' />
-        {currentStore?.label}
+        <span className='truncate'>{currentStore?.label}</span>
         <ChevronsUpDown className='ml-auto h-4 w-4 shrink-0 opacity-50' />
       </Button>
     </PopoverTrigger>
     <PopoverContent className='w-[200px] p-0'>
       <Command>
         <CommandList>
-          <CommandInput placeholder='Search storee...' />
-          <CommandEmpty>No store found.</CommandEmpty>
-          <CommandGroup heading='Stores'>
+          <CommandInput placeholder='Найти магазин' />
+          <CommandEmpty>Такого магазина нет</CommandEmpty>
+          <CommandGroup heading='Магазины'>
             {formattedItems.map(store => {
               return <CommandItem
                 key={store.value}
@@ -61,7 +61,7 @@ const StoreSwitcher: FC<StoreSwitcherProps> = ({ className, items = [] }) => {
               >
                 <StoreIcon className='mr-2 h-4 w-4' />
                 {store.label}
-                <Check className={cn('ml-autop h-4 w-4', currentStore?.value === store.value ? 'opacity-100' : 'opacity-0')} />
+                <Check className={cn('ml-auto h-4 w-4', currentStore?.value === store.value ? 'opacity-100' : 'opacity-0')} />
               </CommandItem>
             })}
           </CommandGroup>
@@ -76,7 +76,7 @@ const StoreSwitcher: FC<StoreSwitcherProps> = ({ className, items = [] }) => {
               }}
             >
               <PlusCircle className='mr-2 h-5 w-5' />
-              Create Store
+              Новый магазин
             </CommandItem>
           </CommandGroup>
         </CommandList>

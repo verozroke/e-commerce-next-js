@@ -18,31 +18,37 @@ export async function POST(
   req: Request,
   { params }: { params: { storeId: string } }
 ) {
-  const { productIds } = await req.json();
+  const { productIds, phone = '', address = '' } = await req.json();
 
   if (!productIds || productIds.length === 0) {
-    return new NextResponse("Product ids are required", { status: 400 });
+    return new NextResponse("Корзина пуста", { status: 400, headers: corsHeaders });
   }
 
   const products = await db.product.findMany({
     where: {
       id: {
         in: productIds
-      }
+      },
+      storeId: params.storeId,
+      isArchived: false,
     }
   });
 
+  if (products.length !== productIds.length) {
+    return new NextResponse("Часть товаров уже продана. Обновите корзину", { status: 409, headers: corsHeaders });
+  }
+
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
 
-  products.forEach((product: any) => {
+  products.forEach((product) => {
     line_items.push({
       quantity: 1,
       price_data: {
-        currency: 'USD',
+        currency: 'KZT',
         product_data: {
           name: product.name,
         },
-        unit_amount: product.price.toNumber() * 100
+        unit_amount: Math.round(product.price.toNumber() * 100)
       }
     });
   });
@@ -51,11 +57,14 @@ export async function POST(
     data: {
       storeId: params.storeId,
       isPaid: false,
+      phone,
+      address,
       orderItems: {
-        create: productIds.map((productId: string) => ({
+        create: products.map((product) => ({
+          price: product.price,
           product: {
             connect: {
-              id: productId
+              id: product.id
             }
           }
         }))
